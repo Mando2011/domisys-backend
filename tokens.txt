@@ -1,0 +1,22 @@
+===========================
+   TOKENS DOMISYS (LOCAL)
+===========================
+
+[ADMIN]
+Email : admin@domisys.cg
+Token : 4|TXuriVXGUCxoY5rIlJqUS8NICLrzVPhADBect9HE601d57a0
+
+[TECHNICIEN]
+Email : tech@domisys.cg
+Token : 3|hs24atHph68RaVX2xtZxwkhZeNDwI5wXcpL8ap0y6a09e6b5
+
+[CLIENT]
+Email : client@domisys.cg
+Token : 5|xDe1gQQKN6paT1Vya2BVhIdGWze7J9lH29onTr2N4b96912d
+
+===========================
+   NOTES
+===========================
+- Ne jamais partager ce fichier.
+- Les tokens expirent si tu les révoques ou si tu modifies Sanctum.
+- Tu peux ajouter d’autres comptes si besoin.

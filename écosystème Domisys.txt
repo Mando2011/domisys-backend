@@ -1,0 +1,128 @@
+
+                    ┌───────────────────────────────┐
+                    │        Clients Domisys        │
+                    │  (propriétaires, abonnés)     │
+                    └───────────────┬───────────────┘
+                                    │
+                         App mobile Client (Flutter)
+                         "Domisys Client"
+                                    │
+                                    │ HTTPS + WebSocket
+                                    ▼
+                    ┌───────────────────────────────┐
+                    │        Internet / HTTPS       │
+                    └───────────────┬───────────────┘
+                                    │
+                    ┌───────────────┴───────────────┐
+                    │         Nginx (VPS)           │
+                    │  - SSL (Certbot)             │
+                    │  - Reverse proxy             │
+                    │  - Routing domaines          │
+                    └───────┬───────────┬──────────┘
+                            │           │
+                            │           │
+                            │           │
+                            │           │
+                            │           │
+                            │           │
+                            ▼           ▼
+          HTTP(S) API                WS (temps réel)
+   ┌──────────────────────┐     ┌──────────────────────┐
+   │  Laravel API Backend │     │       Soketi         │
+   │   api.domisys.cg     │     │   ws.domisys.cg      │
+   │                      │     │ (Pusher compatible)  │
+   │ Modules :            │     └──────────────────────┘
+   │ - Technique          │              ▲
+   │ - RH                 │              │
+   │ - Financier          │   Events Laravel Broadcast
+   │ - Boutique           │              │
+   └─────────┬────────────┘              │
+             │                           │
+             │                           │
+   ┌─────────┴────────────┐              │
+   │   Redis (cache +     │◄─────────────┘
+   │   queues + broadcast)│
+   └─────────┬────────────┘
+             │
+   ┌─────────┴────────────┐
+   │       MySQL           │
+   │  Base Domisys (ERP)   │
+   └─────────┬────────────┘
+             │
+   ┌─────────┴────────────┐
+   │   Horizon + Jobs      │
+   │ (factures, emails,    │
+   │  relances, etc.)      │
+   └───────────────────────┘
+Où se branchent les 2 apps mobiles ?
+📱 App mobile Client — “Domisys Client”
+text
+Client Domisys
+    │
+    ▼
+App mobile Client (Flutter)
+    │
+    ├─ Appelle l’API Laravel (HTTPS)
+    │     - Authentification client
+    │     - Récupération caméras / équipements
+    │     - Récupération factures / abonnements
+    │     - Gestion du compte
+    │
+    └─ Se connecte à Soketi (WebSocket)
+          - Alertes en temps réel
+          - État équipements (online/offline)
+          - Notifications intrusion / mouvement
+📱 App mobile Technicien — “Domisys Tech”
+text
+Technicien Domisys
+    │
+    ▼
+App mobile Technicien (Flutter)
+    │
+    ├─ Appelle l’API Laravel (HTTPS)
+    │     - Liste des interventions
+    │     - Planning du jour
+    │     - Détails client / adresse
+    │     - Envoi de rapports, photos, signatures
+    │     - Mise à jour des statuts (en route, arrivé, terminé)
+    │
+    └─ Se connecte à Soketi (WebSocket)
+          - Nouvelles interventions en temps réel
+          - Changement de planning
+          - Urgences
+          - Messages internes (plus tard)
+Vue globale avec les 2 apps + dashboard web
+text
+                 ┌───────────────────────────────┐
+                 │      Dashboard Web Vue       │
+                 │   dashboard.domisys.cg       │
+                 └──────────────┬───────────────┘
+                                │
+                                │ HTTPS + WS
+                                ▼
+     ┌──────────────────────────────────────────────────────┐
+     │                      Nginx (VPS)                     │
+     │  - api.domisys.cg  → Laravel                         │
+     │  - ws.domisys.cg   → Soketi                          │
+     │  - dashboard...    → Vue build                       │
+     └──────────────┬─────────────────────────────┬────────┘
+                    │                             │
+                    │                             │
+          ┌─────────▼───────────┐        ┌────────▼───────────┐
+          │   Laravel API       │        │      Soketi         │
+          │  (ERP Domisys)      │        │  (WebSockets)       │
+          └─────────┬───────────┘        └─────────▲──────────┘
+                    │                               │
+         ┌──────────┼───────────┐         ┌─────────┴──────────┐
+         ▼          ▼           ▼         ▼                      ▼
+   App Client   App Technicien  Web      Redis               MySQL
+   (Flutter)     (Flutter)     Vue       (queues, cache)     (ERP)
+En résumé :
+
+Tout tourne autour de ton VPS Domisys (Laravel + Soketi + Redis + MySQL).
+
+Les 2 apps mobiles (Client + Technicien) consomment la même API et le même WebSocket.
+
+Le dashboard web (Vue) est juste un autre “client” de ton backend.
+
+Tu as un écosystème cohérent, propre, scalable, digne d’un vrai SaaS de sécurité/domotique.
